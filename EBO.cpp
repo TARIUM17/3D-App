@@ -7,6 +7,11 @@ EBO::EBO(GLuint* indices, GLsizeiptr size) {
 
 }
 
+GLuint EBO::getID() {
+	return this->ID;
+}
+
+
 void EBO::Bind() {
 	//binding VBO
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);

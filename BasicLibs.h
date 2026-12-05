@@ -1,5 +1,6 @@
 #pragma once
-
+#define GLM_ENABLE_EXPERIMENTAL
+//директива #error: "GLM: GLM_GTX_rotate_vector is an experimental extension and may change in the future. Use #define GLM_ENABLE_EXPERIMENTAL before including it, if you really want to use it."
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -8,8 +9,10 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-//#include <glm/gtx/rotate_vector.hpp>
-//#include <glm/gtx/vector_angle.hpp>
+
+// Experimental 
+#include <glm/gtx/rotate_vector.hpp>
+#include <glm/gtx/vector_angle.hpp>
 
 #include <iostream>
 #include <fstream>

@@ -45,9 +45,19 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
 	glBindTexture(texType, 0);
 }
 
+GLuint Texture::getID() {
+	return this->ID;
+}
+
+
+GLuint Texture::getTextureType() {
+	return this->type;
+}
+
+
 void Texture::texUnit(Shader& shader, const char* uniform, GLuint unit) {
 	shader.Activate();
-	GLuint texUni = glGetUniformLocation(shader.ID, uniform);
+	GLuint texUni = glGetUniformLocation(shader.getID(), uniform);
 	glUniform1i(texUni, unit);
 }
 

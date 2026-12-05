@@ -1,13 +1,20 @@
 #version 330 core
 
+// output vector (final)
 out vec4 fragment;
 
 // inputs from vertex shader
+    // basic color
 in vec3 color;
+    // coords of object's texture
 in vec2 texCoords;
+    // normals vector (normal/height map)
+    // at this moment I don't devided 'em
 in vec3 normal;
+    // object's coords (in world coords)
 in vec3 currentPos;
 
+// uniforms list
 uniform sampler2D tex0;
 uniform vec3 lightPos;
 uniform vec4 lightColor;

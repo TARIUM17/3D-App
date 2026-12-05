@@ -6,9 +6,11 @@ void compileErrors(unsigned int shader, const char* type);
 
 class Shader
 {
-public:
+private:
 	GLuint ID;
+public:
 	Shader(const char* vertexFile, const char* fragmentFile);
+	GLuint getID();
 	void Activate();
 	void Delete();
 };

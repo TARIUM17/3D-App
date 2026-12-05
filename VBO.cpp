@@ -7,6 +7,10 @@ VBO::VBO(GLfloat* vertices, GLsizeiptr size) {
 
 }
 
+GLuint VBO::getID() {
+	return this->ID;
+}
+
 void VBO::Bind() {
 	//binding VBO
 	glBindBuffer(GL_ARRAY_BUFFER, ID);

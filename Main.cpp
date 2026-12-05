@@ -139,10 +139,13 @@ void main() {
 	glm::vec4 lightColor(1.0f, 1.0f, 1.0f, 1.0f);
 	glm::vec3 lightPos(1.3f);
 
-	// texture
+	// Texture set
 	Texture si_fi("si-fi.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGB, GL_UNSIGNED_BYTE);
 	si_fi.texUnit(shaderProgram, "tex0", 0);
-
+	
+	// Roughness (Specular) map
+	//Texture wallSpecular("./Texture sets/wall-2-blackforest-DISP.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RED, GL_UNSIGNED_BYTE);
+	
 	//========================================================================//
 	// CAMERA
 	//========================================================================//
@@ -152,6 +155,7 @@ void main() {
 	//========================================================================//
 	// WINDOW
 	//========================================================================//
+	glfwSetScrollCallback(window, Camera::ScrollCallback);
 
 	while (!glfwWindowShouldClose(window))
 	{
@@ -180,10 +184,10 @@ void main() {
 		
 		///////////////////////////////////////////////////////////
 		// Linking uniform for each mat4
-		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "model"), 1, GL_FALSE, glm::value_ptr(model));
-		glUniform3f(glGetUniformLocation(shaderProgram.ID, "camPos"), camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
-		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), lightPos.x, lightPos.y, lightPos.z);
-		glUniform4f(glGetUniformLocation(shaderProgram.ID, "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.getID(), "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glUniform3f(glGetUniformLocation(shaderProgram.getID(), "camPos"), camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
+		glUniform3f(glGetUniformLocation(shaderProgram.getID(), "lightPos"), lightPos.x, lightPos.y, lightPos.z);
+		glUniform4f(glGetUniformLocation(shaderProgram.getID(), "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
 		///////////////////////////////////////////////////////////
 		si_fi.Bind();
 		VAO1.Bind();
@@ -200,8 +204,8 @@ void main() {
 		lightObject = glm::scale(lightObject, glm::vec3(1.3f));
 
 		camera.Matrix(lightShader, "camMatrix");
-		glUniformMatrix4fv(glGetUniformLocation(lightShader.ID, "model"), 1, GL_FALSE, glm::value_ptr(lightObject));
-		glUniform4f(glGetUniformLocation(lightShader.ID, "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
+		glUniformMatrix4fv(glGetUniformLocation(lightShader.getID(), "model"), 1, GL_FALSE, glm::value_ptr(lightObject));
+		glUniform4f(glGetUniformLocation(lightShader.getID(), "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
 		lightVAO.Bind();
 		glDrawElements(GL_TRIANGLES, sizeof(lightIndices) / sizeof(int), GL_UNSIGNED_INT, 0);
 

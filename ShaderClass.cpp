@@ -72,6 +72,11 @@ Shader::Shader(const char* vertexFile, const char* fragmentFile)
 	glDeleteShader(fragmentShader);
 }
 
+GLuint Shader::getID() {
+	return this->ID;
+}
+
+
 void Shader::Activate() {
 	glUseProgram(ID);
 }
