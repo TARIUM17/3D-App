@@ -10,10 +10,8 @@ Camera::Camera(unsigned int width, unsigned int height, glm::vec3 Position)
 	Distance = baseDistance;
 	Target = baseTarget;
 
-	sensitivity = 50.0f;
-
 	cameraMatrix = glm::mat4(1.0f);
-
+	scrollDelta = 0.0f;
 }
 
 glm::vec3 Camera::getPosition() {
@@ -35,10 +33,11 @@ void Camera::Matrix(Shader& shader, const char* uniform) {
 	glUniformMatrix4fv(glGetUniformLocation(shader.getID(), uniform), 1, GL_FALSE, glm::value_ptr(cameraMatrix));
 }
 
-float Camera::scrollDelta = 0.0f;
-
 void Camera::ScrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
-	scrollDelta += (float)yoffset;
+	Camera* cam = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+
+	if (cam)
+		cam->scrollDelta += static_cast<float>(yoffset);
 }
 
 void Camera::Inputs(GLFWwindow* window) {

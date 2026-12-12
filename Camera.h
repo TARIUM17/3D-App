@@ -26,10 +26,10 @@ private:
 	bool firstTimePressed;
 
 	unsigned int height, width;
-	float sensitivity;
+	float sensitivity = 50.0f;
 
+	float scrollDelta;
 public:
-	static float scrollDelta;
 	static void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
 	Camera(unsigned int width, unsigned int height, glm::vec3 Position);
 	glm::vec3 getPosition();

@@ -1,4 +1,3 @@
-
 #include "BasicLibs.h"
 #include "Camera.h"
 #include "ShaderClass.h"
@@ -140,12 +139,12 @@ void main() {
 	glm::vec3 lightPos(1.3f);
 
 	// Texture set
-	Texture si_fi("si-fi.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGB, GL_UNSIGNED_BYTE);
-	si_fi.texUnit(shaderProgram, "tex0", 0);
+	Texture wall("./Texture sets/wall-2-blackforest-DIFFUSE.png", GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE);
+	wall.texUnit(shaderProgram, "tex0", 0);
 	
 	// Roughness (Specular) map
-	//Texture wallSpecular("./Texture sets/wall-2-blackforest-DISP.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RED, GL_UNSIGNED_BYTE);
-	
+	Texture wallSpecular("./Texture sets/wall-2-blackforest-DISP.png", GL_TEXTURE_2D, 1, GL_RED, GL_UNSIGNED_BYTE);
+	wallSpecular.texUnit(shaderProgram, "tex1", 1);
 	//========================================================================//
 	// CAMERA
 	//========================================================================//
@@ -155,6 +154,7 @@ void main() {
 	//========================================================================//
 	// WINDOW
 	//========================================================================//
+	glfwSetWindowUserPointer(window, &camera);
 	glfwSetScrollCallback(window, Camera::ScrollCallback);
 
 	while (!glfwWindowShouldClose(window))
@@ -176,8 +176,8 @@ void main() {
 
 		glm::mat4 model(1.0f);
 		model = glm::scale(model, glm::vec3(1.2f));
-		model = glm::translate(model, glm::vec3(0.0f));
-		model = glm::rotate(model, angle, glm::vec3(0.1f, 0.2f, 0.0f)); 
+		//model = glm::translate(model, glm::vec3(0.0f));
+		//model = glm::rotate(model, angle, glm::vec3(0.1f, 0.2f, 0.0f)); 
 		// -> where x, y, z is axis of rotation (e.g. 0 1 0)
 
 		camera.Matrix(shaderProgram, "camMatrix");
@@ -189,7 +189,9 @@ void main() {
 		glUniform3f(glGetUniformLocation(shaderProgram.getID(), "lightPos"), lightPos.x, lightPos.y, lightPos.z);
 		glUniform4f(glGetUniformLocation(shaderProgram.getID(), "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
 		///////////////////////////////////////////////////////////
-		si_fi.Bind();
+		wall.Bind();
+		wallSpecular.Bind();
+
 		VAO1.Bind();
 		glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(int), GL_UNSIGNED_INT, 0);
 		
@@ -216,7 +218,8 @@ void main() {
 	VAO1.Delete();
 	VBO1.Delete();
 	EBO1.Delete();
-	si_fi.Delete();
+	wall.Delete();
+	wallSpecular.Delete();
 	shaderProgram.Delete();
 	//closing window and deleting
 	glfwDestroyWindow(window);

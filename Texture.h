@@ -3,10 +3,10 @@
 class Texture
 {
 private:
-	GLuint ID;
+	GLuint ID, unit; 
 	GLenum type;
 public:
-	Texture(const char* image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType);
+	Texture(const char* image, GLenum texType, GLuint slot, GLenum format, GLenum pixelType);
 	GLuint getID();
 	GLenum getTextureType();
 	void texUnit(Shader& shader, const char* uniform, GLuint unit);

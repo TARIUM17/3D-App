@@ -6,7 +6,7 @@ class VBO
 private:
 	GLuint ID;
 public:
-	VBO(GLfloat* vertices, GLsizeiptr size);
+	VBO(const void* vertices, GLsizeiptr size);
 	GLuint getID();
 	void Bind();
 	void Unbind();
