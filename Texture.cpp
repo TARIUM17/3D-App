@@ -1,6 +1,6 @@
 #include "Texture.h"
 
-Texture::Texture(const char* image, GLenum texType, GLuint slot, GLenum format, GLenum pixelType) {
+Texture::Texture(const char* image, const char* texType, GLuint slot, GLenum format, GLenum pixelType) {
 	type = texType;
 
 	stbi_set_flip_vertically_on_load(true);
@@ -14,12 +14,12 @@ Texture::Texture(const char* image, GLenum texType, GLuint slot, GLenum format, 
 	glGenTextures(1, &ID);
 	glActiveTexture(GL_TEXTURE0 + slot);
 	unit = slot;
-	glBindTexture(texType, ID);
+	glBindTexture(GL_TEXTURE_2D, ID);
 
-	glTexParameteri(texType, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(texType, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(texType, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(texType, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
@@ -39,11 +39,11 @@ Texture::Texture(const char* image, GLenum texType, GLuint slot, GLenum format, 
 		imageFormat = GL_RED;
 	}
 
-	glTexImage2D(texType, 0, internalFormat, imgWidth, imgHeight, 0, imageFormat, pixelType, bytes);
-	glGenerateMipmap(texType);
+	glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, imgWidth, imgHeight, 0, imageFormat, pixelType, bytes);
+	glGenerateMipmap(GL_TEXTURE_2D);
 
 	stbi_image_free(bytes);
-	glBindTexture(texType, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 GLuint Texture::getID() {
@@ -51,7 +51,7 @@ GLuint Texture::getID() {
 }
 
 
-GLuint Texture::getTextureType() {
+const char* Texture::getTextureType() {
 	return this->type;
 }
 
@@ -64,11 +64,11 @@ void Texture::texUnit(Shader& shader, const char* uniform, GLuint unit) {
 
 void Texture::Bind() {
 	glActiveTexture(GL_TEXTURE0 + unit);
-	glBindTexture(type, ID);
+	glBindTexture(GL_TEXTURE_2D, ID);
 }
 
 void Texture::Unbind() {
-	glBindTexture(type, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void Texture::Delete() {

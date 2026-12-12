@@ -4,19 +4,19 @@
 out vec4 fragment;
 
 // inputs from vertex shader
+    // object's coords (in world coords)
+in vec3 currentPos;
+    // normals vector (normal/height map)
+    // at this moment I don't devided 'em
+in vec3 normal;
     // basic color
 in vec3 color;
     // coords of object's texture
 in vec2 texCoords;
-    // normals vector (normal/height map)
-    // at this moment I don't devided 'em
-in vec3 normal;
-    // object's coords (in world coords)
-in vec3 currentPos;
 
 // uniforms list
-uniform sampler2D tex0;
-uniform sampler2D tex1;
+uniform sampler2D diffuse0;
+uniform sampler2D specular0;
 
 uniform vec3 lightPos;
 uniform vec4 lightColor;
@@ -48,7 +48,7 @@ vec4 pointLight()
     float specular = specularLight * specularAmount;
 
     // final output
-    return (texture(tex0, texCoords) * (diffuse * inten + ambient) + texture(tex1, texCoords).r * specular * inten) * lightColor;
+    return (texture(diffuse0, texCoords) * (diffuse * inten + ambient) + texture(specular0, texCoords).r * specular * inten) * lightColor;
 }
 
 vec4 directionLight()
@@ -71,7 +71,7 @@ vec4 directionLight()
     float specular = specularLight * specularAmount;
 
     // final output
-    return (texture(tex0, texCoords) * (diffuse + ambient) + texture(tex1, texCoords).r * specular) * lightColor;
+    return (texture(diffuse0, texCoords) * (diffuse + ambient) + texture(specular0, texCoords).r * specular) * lightColor;
 }
 
 vec4 spotLight()
@@ -102,7 +102,7 @@ vec4 spotLight()
     float inten = clamp((angle - outerCone) / (innerCone - outerCone), 0.0f, 1.0f);
 
     // final output
-    return (texture(tex0, texCoords) * (diffuse * inten + ambient) + texture(tex1, texCoords).r * specular * inten) * lightColor;
+    return (texture(diffuse0, texCoords) * (diffuse * inten + ambient) + texture(specular0, texCoords).r * specular * inten) * lightColor;
 }
 
 void main()

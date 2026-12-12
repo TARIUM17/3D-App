@@ -15,6 +15,7 @@
 #include <glm/gtx/vector_angle.hpp>
 
 #include <iostream>
+#include <vector>
 #include <fstream>
 #include <sstream>
 #include <assert.h>

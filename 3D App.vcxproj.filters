@@ -37,6 +37,9 @@
     <Filter Include="Исходные файлы\Classes\Camera class">
       <UniqueIdentifier>{543d456c-3135-40d7-a2f8-2d64603733a2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\Classes\Mesh Class">
+      <UniqueIdentifier>{49661c8e-da13-4479-b8e4-7cbc2e8f12d6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="glad.c">
@@ -66,6 +69,9 @@
     <ClCompile Include="Main.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="Mesh.cpp">
+      <Filter>Исходные файлы\Classes\Mesh Class</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ShaderClass.h">
@@ -88,6 +94,9 @@
     </ClInclude>
     <ClInclude Include="Camera.h">
       <Filter>Исходные файлы\Classes\Camera class</Filter>
+    </ClInclude>
+    <ClInclude Include="Mesh.h">
+      <Filter>Исходные файлы\Classes\Mesh Class</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

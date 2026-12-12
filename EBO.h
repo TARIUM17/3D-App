@@ -7,7 +7,7 @@ private:
 	GLuint ID;
 
 public:
-	EBO(GLuint* vertices, GLsizeiptr size);
+	EBO(std::vector <GLuint>& indices);
 	GLuint getID();
 	void Bind();
 	void Unbind();
