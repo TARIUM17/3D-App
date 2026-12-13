@@ -1,5 +1,9 @@
 #include "Obj Model.h"
 
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
+
 //========================================================================//
 // TEST PLANE INFO
 //========================================================================//
@@ -43,6 +47,17 @@ unsigned int width = 800;
 unsigned int height = 800;
 unsigned int  renderMode = 1;
 
+// Anonymous namespace
+namespace {
+	float farPlane = DEFAULT_FAR_PLANE;
+	float attenA = DEFAULT_ATTEN_A;
+	float attenB = DEFAULT_ATTEN_B;
+	float dirAngleDeg = DEFAULT_DIR_ANGLE;
+	float innerConeDeg = DEFAULT_INNER_CONE;
+	float outerConeDeg = DEFAULT_OUTER_CONE;
+	int   lightType = LIGHT_POINT;
+}
+
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
 	if (action == GLFW_PRESS) {
 		switch (key) {
@@ -51,6 +66,17 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 		case GLFW_KEY_3: renderMode = 3; break; // Regular
 		}
 	}
+}
+
+float CalcStackedSliderWidth(float columnWidth, const char* label) {
+	const float innerSpacing = ImGui::GetStyle().ItemInnerSpacing.x;
+	const float labelWidth = ImGui::CalcTextSize(label).x;
+	const float rawWidth = columnWidth - labelWidth - innerSpacing;
+
+	if (rawWidth <= 0.0f)
+		return (columnWidth > 0.0f) ? columnWidth : MIN_SLIDER_WIDTH;
+
+	return (rawWidth < MIN_SLIDER_WIDTH) ? MIN_SLIDER_WIDTH : rawWidth;
 }
 
 void main() {
@@ -98,8 +124,7 @@ void main() {
 	Shader shaderProgram("default.vert", "default.frag");
 	std::vector <Texture> texs(textures, textures + sizeof(textures) / sizeof(Texture));
 	ObjModel model("./Models/ObjTestFormat3.obj", texs);
-	/*model.Scale(glm::vec3(1.0f));
-	model.Translate(glm::vec3(0.0f, 0.2f, 0.0f));*/
+
 	//========================================================================//
 	// LIGHT VAO
 	//========================================================================//
@@ -116,13 +141,15 @@ void main() {
 	// CAMERA
 	//========================================================================//
 
-	Camera camera(width, height, glm::vec3(0.0f, 0.0f, MAX_FAR_DISTANCE));
+	float initCameraPosZ = 15.0f;
+	Camera camera(width, height, glm::vec3(0.0f, 0.0f, initCameraPosZ));
 
 	//========================================================================//
 	// WINDOW
 	//========================================================================//
 	glfwSetWindowUserPointer(window, &camera);
 	glfwSetScrollCallback(window, Camera::ScrollCallback);
+	glfwSetKeyCallback(window, keyCallback);
 
 	//========================================================================//
 	// LIGHT OBJECT
@@ -137,24 +164,30 @@ void main() {
 	glUniformMatrix4fv(glGetUniformLocation(lightShader.getID(), "model"), 1, GL_FALSE, glm::value_ptr(lightObject));
 	glUniform4f(glGetUniformLocation(lightShader.getID(), "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
 
+	//========================================================================//
+	// GUI
+	//========================================================================//
+
+	// GUI initialization
+	// Checking the version of .cpp and core
+	IMGUI_CHECKVERSION();
+	//Creating states, settings, font contexts
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+	ImGui::StyleColorsDark();
+
+	// Conectin backend GLFW and render core
+	ImGui_ImplGlfw_InitForOpenGL(window, true);
+	ImGui_ImplOpenGL3_Init("#version 330");
+
 	while (!glfwWindowShouldClose(window))
 	{
-		glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		// New frame for every part
+		ImGui_ImplOpenGL3_NewFrame();	// For OpenGL
+		ImGui_ImplGlfw_NewFrame();		// For GLFW
+		ImGui::NewFrame();				// For ImGui
 		
-		glfwSetKeyCallback(window, keyCallback);
-		// 
-		if (renderMode == 1) {
-			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		}
-		else if (renderMode == 2) {
-			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		}
-		else {
-			glPointSize(6.0f);
-			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
-		}
-
 		// Recalculate viewport size
 		int currWindowWidth, currWindowHeight;
 		glfwGetFramebufferSize(window, &currWindowWidth, &currWindowHeight);
@@ -167,18 +200,144 @@ void main() {
 			camera.SetViewportSize(newCamWidth, newCamHeight);
 		}
 
-		camera.UpdateMatrix(45.0f, 0.01f, MAX_FAR_DISTANCE);
-		camera.Inputs(window);
+		// Setting position
+		ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(static_cast<float>(currWindowWidth), 0.0f), ImGuiCond_Always);
+
+		ImGuiWindowFlags panelFlags =
+			ImGuiWindowFlags_NoMove |
+			ImGuiWindowFlags_NoResize |
+			ImGuiWindowFlags_NoCollapse |
+			ImGuiWindowFlags_NoTitleBar;
+
+		// Tool panel
+		ImGui::Begin("TopPanel", nullptr, panelFlags);
+		
+		const char* lightItems[] = { "Point", "Directional", "Spot" };
+		const int lightItemCount = IM_ARRAYSIZE(lightItems);
+
+		const float spacingX = ImGui::GetStyle().ItemSpacing.x;
+		const float innerSpacingX = ImGui::GetStyle().ItemInnerSpacing.x;
+		const float radioIndicatorW = ImGui::GetFrameHeight();
+
+		float rightColumnWidth = 0.0f;
+		for (int i = 0; i < lightItemCount; ++i) {
+			const float itemW = radioIndicatorW + innerSpacingX + ImGui::CalcTextSize(lightItems[i]).x;
+			if (itemW > rightColumnWidth)
+				rightColumnWidth = itemW;
+		}
+
+		// Calculate availeble place for sliders
+		const float availWidth = ImGui::GetContentRegionAvail().x;
+		const float rawLeftColumnWidth = (availWidth > rightColumnWidth + spacingX) ? (availWidth - rightColumnWidth - spacingX) : availWidth;
+		const float leftColumnWidth = (rawLeftColumnWidth > MAX_LEFT_COLUMN_WIDTH) ? MAX_LEFT_COLUMN_WIDTH : rawLeftColumnWidth;
+
+		// Slider group
+		ImGui::BeginGroup();
+		ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + leftColumnWidth);
+
+		const float farPlaneW = CalcStackedSliderWidth(leftColumnWidth, "Far Plane");
+		ImGui::SetNextItemWidth(farPlaneW);
+		ImGui::SliderFloat("Far Plane", &farPlane, MIN_FAR_DISTANCE, MAX_FAR_DISTANCE, "%.1f");
+
+		if (lightType == LIGHT_POINT) {
+			const float attenAW = CalcStackedSliderWidth(leftColumnWidth, "Atten A");
+			ImGui::SetNextItemWidth(attenAW);
+			ImGui::SliderFloat("Atten A", &attenA, MIN_INTEN_A, MAX_INTEN_A, "%.6f", ImGuiSliderFlags_Logarithmic);
+
+			const float attenBW = CalcStackedSliderWidth(leftColumnWidth, "Atten B");
+			ImGui::SetNextItemWidth(attenBW);
+			ImGui::SliderFloat("Atten B", &attenB, MIN_INTEN_B, MAX_INTEN_B, "%.5f", ImGuiSliderFlags_Logarithmic);
+		}
+		else if (lightType == LIGHT_DIRECTIONAL) {
+			const float dirW = CalcStackedSliderWidth(leftColumnWidth, "Dir Angle");
+			ImGui::SetNextItemWidth(dirW);
+			ImGui::SliderFloat("Dir Angle", &dirAngleDeg, MIN_DIR_ANGLE, MAX_DIR_ANGLE, "%.1f deg");
+		}
+		else if (lightType == LIGHT_SPOT) {
+			const float innerW = CalcStackedSliderWidth(leftColumnWidth, "Inner Cone");
+			ImGui::SetNextItemWidth(innerW);
+			ImGui::SliderFloat("Inner Cone", &innerConeDeg, MIN_CONE_DEG, MAX_INNER_DEG, "%.1f deg");
+
+			const float outerW = CalcStackedSliderWidth(leftColumnWidth, "Outer Cone");
+			ImGui::SetNextItemWidth(outerW);
+			ImGui::SliderFloat("Outer Cone", &outerConeDeg, MIN_CONE_DEG, MAX_OUTER_DEG, "%.1f deg");
+
+			if (outerConeDeg < innerConeDeg)
+				outerConeDeg = innerConeDeg;
+		}
+
+		ImGui::PopTextWrapPos();
+		ImGui::EndGroup();
+
+		const float rightEdgeX = ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - rightColumnWidth;
+		if (rightEdgeX > ImGui::GetStyle().WindowPadding.x) {
+			ImGui::SameLine();
+			ImGui::SetCursorPosX(rightEdgeX);
+		}
+
+		ImGui::BeginGroup();
+		for (int i = 0; i < lightItemCount; ++i)
+			ImGui::RadioButton(lightItems[i], &lightType, i);
+
+		ImGui::EndGroup();
+
+		ImGui::End();
+
+		// Camera update
+		camera.UpdateMatrix(45.0f, 0.1f, farPlane);
+		if (!io.WantCaptureMouse)
+			camera.Inputs(window);
+		
+		glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		
+		shaderProgram.Activate();
+		camera.Matrix(shaderProgram, "camMatrix");
+		float cosInner = glm::cos(glm::radians(innerConeDeg));
+		float cosOuter = glm::cos(glm::radians(outerConeDeg));
+		float dirRad = glm::radians(dirAngleDeg);
+
+		glUniform1i(glGetUniformLocation(shaderProgram.getID(), "lightType"), lightType);
+		glUniform1f(glGetUniformLocation(shaderProgram.getID(), "attenA"), attenA);
+		glUniform1f(glGetUniformLocation(shaderProgram.getID(), "attenB"), attenB);
+		glUniform1f(glGetUniformLocation(shaderProgram.getID(), "dirAngle"), dirRad);
+		glUniform1f(glGetUniformLocation(shaderProgram.getID(), "innerCone"), cosInner);
+		glUniform1f(glGetUniformLocation(shaderProgram.getID(), "outerCone"), cosOuter);
+		
+		// Changing render mode based on keybinds
+		if (renderMode == 1) {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		}
+		else if (renderMode == 2) {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		}
+		else {
+			glPointSize(6.0f);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
+		}
 
 		model.Draw(shaderProgram, camera, lightPos, lightColor);
 		light.Draw(lightShader, camera);
 
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+		ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
 		glfwSwapBuffers(window);
-		glfwPollEvents();  //All "poll" events with window (such as window resizing and etc.)
+		glfwPollEvents();  // All "poll" events with window (such as window resizing and etc.)
 	}
+	// Clearing shader
 	shaderProgram.Delete();
 	lightShader.Delete();
-	//closing window and deleting
+	
+	// Clearing GIU
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
+
+	// Closing and clearing main window
 	glfwDestroyWindow(window);
 	glfwTerminate();
 }

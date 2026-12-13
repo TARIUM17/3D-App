@@ -43,6 +43,9 @@
     <Filter Include="Исходные файлы\Classes\OBJ Class">
       <UniqueIdentifier>{1d209c2d-70c0-4d42-aa44-2b0ac3d15ae1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{bf331781-69b7-42bb-99fe-3c1f16ded944}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="glad.c">
@@ -77,6 +80,24 @@
     </ClCompile>
     <ClCompile Include="Obj Model.cpp">
       <Filter>Исходные файлы\Classes\OBJ Class</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\imgui.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\backends\imgui_impl_glfw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui-1.93.1\backends\imgui_impl_opengl3.cpp">
+      <Filter>ImGui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

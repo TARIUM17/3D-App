@@ -22,13 +22,24 @@ uniform vec3 lightPos;
 uniform vec4 lightColor;
 uniform vec3 camPos;
 
+// for inten calculation
+uniform float attenA;
+uniform float attenB;
+
+uniform float dirAngle;
+
+uniform float innerCone;
+uniform float outerCone;
+
+// type uniform
+uniform int lightType;
+
+
 vec4 pointLight()
 {   
     vec3 lightVector = lightPos - currentPos;
     float dist = length(lightVector);
-    float a = 1.0f;
-    float b = 0.07f;
-    float inten = 1.0f / (a * dist * dist + b * dist + 1.0f);  // equation of the light in computer graphics
+    float inten = 1.0f / (attenA * dist * dist + attenB * dist + 1.0f);  // equation of the light in computer graphics
 
     // constants
     float ambient = 0.20f;
@@ -59,7 +70,7 @@ vec4 directionLight()
 
     // diffuse part
     vec3 norm = normalize(normal);
-    vec3 lightDirection = normalize(vec3(1.0f, 1.0f, 0.0f));
+    vec3 lightDirection = normalize(vec3(cos(dirAngle), sin(dirAngle), 0.0f));
 
     float diffuse = max(dot(norm, lightDirection), 0.0f);
 
@@ -76,10 +87,6 @@ vec4 directionLight()
 
 vec4 spotLight()
 {   
-    // cone angle (already in cos value)
-    float outerCone = 0.90f;
-    float innerCone = 0.95f;
-
     // constants
     float ambient = 0.20f;
     float specularLight = 0.50f;
@@ -108,5 +115,13 @@ vec4 spotLight()
 void main()
 {
     // final output
-    fragment = pointLight();
+    if (lightType == 0) {
+        fragment = pointLight();
+    }
+    else if (lightType == 1) {
+        fragment = directionLight();
+    }
+    else {
+        fragment = spotLight();
+    }
 }
