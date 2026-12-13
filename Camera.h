@@ -31,7 +31,8 @@ private:
 	float scrollDelta;
 public:
 	static void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
-	Camera(unsigned int width, unsigned int height, glm::vec3 Position);
+	Camera(unsigned int& width, unsigned int& height, glm::vec3 Position);
+	void SetViewportSize(unsigned int& newWidth, unsigned int& newHeight);
 	glm::vec3 getPosition();
 	void UpdateMatrix(float FOV, float near, float far);
 	void Matrix(Shader& shader, const char* uniform);

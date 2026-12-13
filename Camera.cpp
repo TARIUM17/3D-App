@@ -1,6 +1,6 @@
 #include "Camera.h"
 
-Camera::Camera(unsigned int width, unsigned int height, glm::vec3 Position)
+Camera::Camera(unsigned int& width, unsigned int& height, glm::vec3 Position)
 	:width(width), height(height), Position(Position) {
 	Orientation = glm::vec3(0.0f, 0.0f, -1.0f);
 
@@ -12,6 +12,12 @@ Camera::Camera(unsigned int width, unsigned int height, glm::vec3 Position)
 
 	cameraMatrix = glm::mat4(1.0f);
 	scrollDelta = 0.0f;
+}
+
+void Camera::SetViewportSize(unsigned int& newWidth, unsigned int& newHeight) {
+	if (newHeight == 0) return;
+	this->width = newWidth;
+	this->height = newHeight;
 }
 
 glm::vec3 Camera::getPosition() {

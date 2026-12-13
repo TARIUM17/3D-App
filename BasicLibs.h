@@ -21,4 +21,8 @@
 #include <assert.h>
 #include <cerrno>
 #include <system_error>
+#include <unordered_map>
 
+// Constants
+const float MAX_FAR_DISTANCE = 1000.0f;
+const float BASE_TEST_SCALE = 1.3f;

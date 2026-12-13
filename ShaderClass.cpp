@@ -57,7 +57,7 @@ Shader::Shader(const char* vertexFile, const char* fragmentFile)
 	GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 	glShaderSource(fragmentShader, 1, &fragmentSource, NULL);
 	glCompileShader(fragmentShader);
-	compileErrors(vertexShader, "FRAGMENT");
+	compileErrors(fragmentShader, "FRAGMENT");
 
 	//Shader programm
 	ID = glCreateProgram();

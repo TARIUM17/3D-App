@@ -40,6 +40,9 @@
     <Filter Include="Исходные файлы\Classes\Mesh Class">
       <UniqueIdentifier>{49661c8e-da13-4479-b8e4-7cbc2e8f12d6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\Classes\OBJ Class">
+      <UniqueIdentifier>{1d209c2d-70c0-4d42-aa44-2b0ac3d15ae1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="glad.c">
@@ -72,6 +75,9 @@
     <ClCompile Include="Mesh.cpp">
       <Filter>Исходные файлы\Classes\Mesh Class</Filter>
     </ClCompile>
+    <ClCompile Include="Obj Model.cpp">
+      <Filter>Исходные файлы\Classes\OBJ Class</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ShaderClass.h">
@@ -97,6 +103,9 @@
     </ClInclude>
     <ClInclude Include="Mesh.h">
       <Filter>Исходные файлы\Classes\Mesh Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Obj Model.h">
+      <Filter>Исходные файлы\Classes\OBJ Class</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

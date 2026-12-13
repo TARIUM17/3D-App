@@ -1,5 +1,8 @@
-#include "Mesh.h"
+#include "Obj Model.h"
 
+//========================================================================//
+// TEST PLANE INFO
+//========================================================================//
 Vertex vertices[] = {
 	// Positions          // Normals            // Texture Coords
 	Vertex{glm::vec3(-1.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(1.0f, 1.0f, 1.0f), glm::vec2(0.0f, 0.0f)},
@@ -9,16 +12,13 @@ Vertex vertices[] = {
 };
 
 GLuint indices[]{
-	//bottom
 	0, 1, 2,
 	0, 2, 3,
-	//sides
-	//4, 5, 6,
-	//7, 8, 9,
-	//10, 11, 12,
-	//13, 14, 15
 };
 
+//========================================================================//
+// LIGHT OBJECT INFO
+//========================================================================//
 Vertex lightVertices[] = {
 	Vertex{glm::vec3(-0.1f, -0.1f,  0.1f)}, // 0
 	Vertex{glm::vec3(-0.1f, -0.1f, -0.1f)}, // 1
@@ -41,6 +41,17 @@ GLuint lightIndices[] = {
 
 unsigned int width = 800;
 unsigned int height = 800;
+unsigned int  renderMode = 1;
+
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+	if (action == GLFW_PRESS) {
+		switch (key) {
+		case GLFW_KEY_1: renderMode = 1; break; // Edges
+		case GLFW_KEY_2: renderMode = 2; break; // Vertices
+		case GLFW_KEY_3: renderMode = 3; break; // Regular
+		}
+	}
+}
 
 void main() {
 	//initialization of GLFW
@@ -78,18 +89,17 @@ void main() {
 
 	Texture textures[] = {
 		// Texture set
-		Texture("./Texture sets/wall-2-blackforest-DIFFUSE.png", "diffuse", 0, GL_RGB, GL_UNSIGNED_BYTE),
+		Texture("./Texture sets/Shooes/Lora's_boots_lambert1_BaseColor.png", "diffuse", 0, GL_RGB, GL_UNSIGNED_BYTE),
 
 		// Roughness (Specular) map
-		Texture("./Texture sets/wall-2-blackforest-DISP.png", "specular", 1, GL_RED, GL_UNSIGNED_BYTE)
+		Texture("./Texture sets/Shooes/Lora's_boots_lambert1_Roughness.png", "specular", 1, GL_RED, GL_UNSIGNED_BYTE)
 	};
 
 	Shader shaderProgram("default.vert", "default.frag");
-	std::vector <Vertex> verts(vertices, vertices + sizeof(vertices) / sizeof(Vertex));
-	std::vector <GLuint> inds(indices, indices + sizeof(indices) / sizeof(GLint));
 	std::vector <Texture> texs(textures, textures + sizeof(textures) / sizeof(Texture));
-	Mesh floor(verts, inds, texs);
-
+	ObjModel model("./Models/ObjTestFormat3.obj", texs);
+	/*model.Scale(glm::vec3(1.0f));
+	model.Translate(glm::vec3(0.0f, 0.2f, 0.0f));*/
 	//========================================================================//
 	// LIGHT VAO
 	//========================================================================//
@@ -100,13 +110,13 @@ void main() {
 	Mesh light(lightVerts, lightInds, texs);
 	
 	glm::vec4 lightColor(1.0f, 1.0f, 1.0f, 1.0f);
-	glm::vec3 lightPos(1.3f);
+	glm::vec3 lightPos(BASE_TEST_SCALE);
 
 	//========================================================================//
 	// CAMERA
 	//========================================================================//
 
-	Camera camera(width, height, glm::vec3(0.0f, 0.0f, 12.0f));
+	Camera camera(width, height, glm::vec3(0.0f, 0.0f, MAX_FAR_DISTANCE));
 
 	//========================================================================//
 	// WINDOW
@@ -114,16 +124,11 @@ void main() {
 	glfwSetWindowUserPointer(window, &camera);
 	glfwSetScrollCallback(window, Camera::ScrollCallback);
 
-	glm::mat4 model(1.0f);
-	model = glm::scale(model, glm::vec3(1.2f));
-
-	shaderProgram.Activate();
-
-	glUniformMatrix4fv(glGetUniformLocation(shaderProgram.getID(), "model"), 1, GL_FALSE, glm::value_ptr(model));
-	glUniform3f(glGetUniformLocation(shaderProgram.getID(), "lightPos"), lightPos.x, lightPos.y, lightPos.z);
-	glUniform4f(glGetUniformLocation(shaderProgram.getID(), "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
-
+	//========================================================================//
+	// LIGHT OBJECT
+	//========================================================================//
 	glm::mat4 lightObject(1.0f);
+	
 	lightObject = glm::translate(lightObject, lightPos);
 	lightObject = glm::scale(lightObject, glm::vec3(1.3f));
 
@@ -137,11 +142,35 @@ void main() {
 		glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		
-		camera.UpdateMatrix(45.0f, 0.01f, 100.0f);
+		glfwSetKeyCallback(window, keyCallback);
+		// 
+		if (renderMode == 1) {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		}
+		else if (renderMode == 2) {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		}
+		else {
+			glPointSize(6.0f);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
+		}
+
+		// Recalculate viewport size
+		int currWindowWidth, currWindowHeight;
+		glfwGetFramebufferSize(window, &currWindowWidth, &currWindowHeight);
+		if (currWindowWidth > 0 && currWindowHeight > 0) {
+			// Changing viewport
+			glViewport(0, 0, currWindowWidth, currWindowHeight);
+			// Changing camera settings
+			unsigned int newCamWidth = static_cast<unsigned int>(currWindowWidth);
+			unsigned int newCamHeight = static_cast<unsigned int>(currWindowHeight);
+			camera.SetViewportSize(newCamWidth, newCamHeight);
+		}
+
+		camera.UpdateMatrix(45.0f, 0.01f, MAX_FAR_DISTANCE);
 		camera.Inputs(window);
 
-		floor.Draw(shaderProgram, camera);
-		glUniform3f(glGetUniformLocation(shaderProgram.getID(), "camPos"), camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
+		model.Draw(shaderProgram, camera, lightPos, lightColor);
 		light.Draw(lightShader, camera);
 
 		glfwSwapBuffers(window);
