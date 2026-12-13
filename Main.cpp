@@ -1,5 +1,5 @@
 #include "Obj Model.h"
-
+#include "LoadFunction.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -113,17 +113,21 @@ void main() {
 	glViewport(0, 0, width, height);
 	glEnable(GL_DEPTH_TEST);
 
+	char objPathBuf[MAX_PATH] = "./Models/ObjTestFormat3.obj";
+	char diffusePathBuf[MAX_PATH] = "./Texture sets/Shooes/Lora's_boots_lambert1_BaseColor.png";
+	char specularPathBuf[MAX_PATH] = "./Texture sets/Shooes/Lora's_boots_lambert1_Roughness.png";
+
 	Texture textures[] = {
 		// Texture set
-		Texture("./Texture sets/Shooes/Lora's_boots_lambert1_BaseColor.png", "diffuse", 0, GL_RGB, GL_UNSIGNED_BYTE),
+		Texture(diffusePathBuf, "diffuse", 0, GL_RGB, GL_UNSIGNED_BYTE, false),
 
 		// Roughness (Specular) map
-		Texture("./Texture sets/Shooes/Lora's_boots_lambert1_Roughness.png", "specular", 1, GL_RED, GL_UNSIGNED_BYTE)
+		Texture(specularPathBuf, "specular", 1, GL_RED, GL_UNSIGNED_BYTE, true)
 	};
 
 	Shader shaderProgram("default.vert", "default.frag");
 	std::vector <Texture> texs(textures, textures + sizeof(textures) / sizeof(Texture));
-	ObjModel model("./Models/ObjTestFormat3.obj", texs);
+	auto model = std::make_unique<ObjModel>(objPathBuf, texs);
 
 	//========================================================================//
 	// LIGHT VAO
@@ -216,10 +220,10 @@ void main() {
 		const char* lightItems[] = { "Point", "Directional", "Spot" };
 		const int lightItemCount = IM_ARRAYSIZE(lightItems);
 
-		const float spacingX = ImGui::GetStyle().ItemSpacing.x;
+		float spacingX = ImGui::GetStyle().ItemSpacing.x;
 		const float innerSpacingX = ImGui::GetStyle().ItemInnerSpacing.x;
 		const float radioIndicatorW = ImGui::GetFrameHeight();
-
+		
 		float rightColumnWidth = 0.0f;
 		for (int i = 0; i < lightItemCount; ++i) {
 			const float itemW = radioIndicatorW + innerSpacingX + ImGui::CalcTextSize(lightItems[i]).x;
@@ -284,6 +288,55 @@ void main() {
 
 		ImGui::End();
 
+		// Loader
+		float cursorPosHeight = 120.0f;
+		float cursorPosSize = 420.0f;
+		ImGui::SetNextWindowPos(ImVec2(12.0f, cursorPosHeight), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowSize(ImVec2(cursorPosSize, 0.0f), ImGuiCond_FirstUseEver);
+		ImGui::Begin("Asset Loader");
+
+		spacingX = ImGui::GetStyle().ItemSpacing.x;
+		float framePaddingX = ImGui::GetStyle().FramePadding.x * 2.0f;
+
+		// —читаем ширину под самое длинное название кнопки Browse, чтобы пол€ выровн€лись ровно
+		const char* browseLabels[] = { "Browse OBJ", "Browse Diffuse", "Browse Specular" };
+		float maxBrowseBtnW = 0.0f;
+		for (int i = 0; i < IM_ARRAYSIZE(browseLabels); ++i) {
+			float btnW = ImGui::CalcTextSize(browseLabels[i]).x + framePaddingX;
+			if (btnW > maxBrowseBtnW)
+				maxBrowseBtnW = btnW;
+		}
+
+		float availW = ImGui::GetContentRegionAvail().x;
+		float inputW = (availW > maxBrowseBtnW + spacingX) ? (availW - maxBrowseBtnW - spacingX) : cursorPosHeight;
+
+		ImGui::SetNextItemWidth(inputW);
+		ImGui::InputText("##ObjPath", objPathBuf, IM_ARRAYSIZE(objPathBuf));
+		ImGui::SameLine();
+		if (ImGui::Button("Browse OBJ")) {
+			OpenFileDialogWin(objPathBuf, IM_ARRAYSIZE(objPathBuf), "OBJ Models (*.obj)\0*.obj\0All Files (*.*)\0*.*\0");
+		}
+
+		ImGui::SetNextItemWidth(inputW);
+		ImGui::InputText("##DiffusePath", diffusePathBuf, IM_ARRAYSIZE(diffusePathBuf));
+		ImGui::SameLine();
+		if (ImGui::Button("Browse Diffuse")) {
+			OpenFileDialogWin(diffusePathBuf, IM_ARRAYSIZE(diffusePathBuf), "Images (*.png;*.jpg;*.jpeg)\0*.png;*.jpg;*.jpeg\0All Files (*.*)\0*.*\0");
+		}
+
+		ImGui::SetNextItemWidth(inputW);
+		ImGui::InputText("##SpecularPath", specularPathBuf, IM_ARRAYSIZE(specularPathBuf));
+		ImGui::SameLine();
+		if (ImGui::Button("Browse Specular")) {
+			OpenFileDialogWin(specularPathBuf, IM_ARRAYSIZE(specularPathBuf), "Images (*.png;*.jpg;*.jpeg)\0*.png;*.jpg;*.jpeg\0All Files (*.*)\0*.*\0");
+		}
+
+		if (ImGui::Button("Apply Assets")) {
+			ReloadAssets(objPathBuf, diffusePathBuf, specularPathBuf, texs, model, false);
+		}
+
+		ImGui::End();
+
 		// Camera update
 		camera.UpdateMatrix(45.0f, 0.1f, farPlane);
 		if (!io.WantCaptureMouse)
@@ -317,7 +370,7 @@ void main() {
 			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
 		}
 
-		model.Draw(shaderProgram, camera, lightPos, lightColor);
+		model->Draw(shaderProgram, camera, lightPos, lightColor);
 		light.Draw(lightShader, camera);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

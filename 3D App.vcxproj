@@ -159,6 +159,7 @@
     <ClInclude Include="BasicLibs.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="EBO.h" />
+    <ClInclude Include="LoadFunction.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="Obj Model.h" />
     <ClInclude Include="ShaderClass.h" />

@@ -40,3 +40,15 @@ void Mesh::Draw(Shader& shader, Camera& camera) {
 
 	glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
 }
+
+std::vector <Vertex>& Mesh::getVertices() {
+	return this->vertices;
+}
+
+std::vector <GLuint>& Mesh::getIndices() {
+	return this->indices;
+}
+
+std::vector <Texture>& Mesh::getTextures() {
+	return this->textures;
+}

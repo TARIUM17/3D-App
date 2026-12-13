@@ -128,6 +128,9 @@
     <ClInclude Include="Obj Model.h">
       <Filter>Исходные файлы\Classes\OBJ Class</Filter>
     </ClInclude>
+    <ClInclude Include="LoadFunction.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="default.frag">

@@ -141,7 +141,7 @@ Mesh buildMeshFromOBJ(const std::string& path, std::vector<Texture>& textures, b
     return Mesh(outVertices, outIndices, texCopy);
 }
 
-ObjModel::ObjModel(const std::string& path, std::vector<Texture>& textures, bool flipV, const glm::mat4& initialTransform)
+ObjModel::ObjModel(char* path, std::vector<Texture>& textures, bool flipV, const glm::mat4& initialTransform)
     : ObjModelMatrix(initialTransform) {
     meshes.push_back(buildMeshFromOBJ(path, textures, flipV));
 }
@@ -164,8 +164,12 @@ void ObjModel::Scale(const glm::vec3& scale) {
     ObjModelMatrix = glm::scale(ObjModelMatrix, scale);
 }
 
-glm::mat4& ObjModel::GetTransform() {
-    return ObjModelMatrix;
+glm::mat4& ObjModel::getTransform() {
+    return this->ObjModelMatrix;
+}
+
+std::vector<Mesh>& ObjModel::getMeshes() {
+    return this->meshes;
 }
 
 void ObjModel::Draw(Shader& shader, Camera& camera, glm::vec3& lightPos, glm::vec4& lightColor)

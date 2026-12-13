@@ -6,8 +6,9 @@ private:
 	GLuint ID, unit; 
 	const char* type;
 public:
-	Texture(const char* image, const char* texType, GLuint slot, GLenum format, GLenum pixelType);
-	GLuint getID();
+	Texture(char* image, const char* texType, GLuint slot, GLenum format, GLenum pixelType, bool invertChannel = false);
+	GLuint& getID();
+	void setID(GLuint& ID);
 	const char* getTextureType();
 	void texUnit(Shader& shader, const char* uniform, GLuint unit);
 	void Bind();

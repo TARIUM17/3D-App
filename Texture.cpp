@@ -1,6 +1,6 @@
 #include "Texture.h"
 
-Texture::Texture(const char* image, const char* texType, GLuint slot, GLenum format, GLenum pixelType) {
+Texture::Texture(char* image, const char* texType, GLuint slot, GLenum format, GLenum pixelType, bool invertChannel) {
 	type = texType;
 
 	stbi_set_flip_vertically_on_load(true);
@@ -9,6 +9,18 @@ Texture::Texture(const char* image, const char* texType, GLuint slot, GLenum for
 	if (!bytes) {
 		std::cout << "Failed to load texture image: " << image << "\n";
 		return;
+	}
+
+	if (invertChannel && numChannels > 0) {
+		const size_t pixelCount = imgWidth * imgHeight;
+		const int channelsToInvert = (numChannels == 4 || numChannels == 2) ? (numChannels - 1) : numChannels;
+
+		for (size_t p = 0; p < pixelCount; ++p) {
+			const size_t base = p * numChannels;
+			for (int c = 0; c < channelsToInvert; ++c) {
+				bytes[base + c] = static_cast<unsigned char>(255 - bytes[base + c]);
+			}
+		}
 	}
 
 	glGenTextures(1, &ID);
@@ -46,15 +58,17 @@ Texture::Texture(const char* image, const char* texType, GLuint slot, GLenum for
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-GLuint Texture::getID() {
+GLuint& Texture::getID() {
 	return this->ID;
 }
 
+void Texture::setID(GLuint& ID) {
+	this->ID = ID;
+}
 
 const char* Texture::getTextureType() {
 	return this->type;
 }
-
 
 void Texture::texUnit(Shader& shader, const char* uniform, GLuint unit) {
 	shader.Activate();
